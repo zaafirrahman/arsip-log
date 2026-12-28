@@ -4,17 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>arsip.log</title>
-<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="/log.svg">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#141a12;--side:#10150f;--line:#4d6b45;--green:#a9d99a;--hi:#8fcb7c;--dim:#7f9c76;--amber:#e0a04a}
 *{box-sizing:border-box;margin:0}
-body{background:#2a1f12;color:var(--green);font:14px/1.6 'IBM Plex Mono',monospace;min-height:100vh;padding:14px}
+body{background:#2a1f12;color:var(--green);font:14px/1.6 'JetBrains Mono',Consolas,monospace;min-height:100vh;padding:14px}
 button,input,textarea{font:inherit;color:inherit;background:transparent;border:1px solid var(--line);border-radius:4px;padding:6px 12px}
 button{cursor:pointer}
 button:hover{border-color:var(--hi)}
 :focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 input,textarea{width:100%;background:var(--side)}
-h1,h2,h3,.brand{font-family:'Pixelify Sans',monospace;line-height:1.1}
+h1,h2,h3,.brand{font-family:'JetBrains Mono',Consolas,monospace;line-height:1.1}
 h1{font-size:52px}
 .stripe{height:18px;background:linear-gradient(#b8402f 25%,#d97b2b 0 50%,#d9b23a 0 75%,#2f8f8a 0)}
 .case{background:#7a5c34;border-radius:18px;padding:14px;box-shadow:inset 0 2px #a8865400,0 10px 30px #0008}
@@ -53,14 +54,67 @@ figure span{display:block;font-size:11px;color:var(--amber)}
 #login button{background:var(--hi);color:var(--side);font-weight:600}
 [hidden]{display:none!important}
 @media(max-width:720px){body{padding:6px}.case{padding:6px}#app{grid-template-columns:1fr}#app aside{flex-direction:row;flex-wrap:wrap}.brand,#app aside .stripe,#status{width:100%}.icon{width:92px}}
+
+/* terminal: tebal + glow */
+body{font-weight:700;text-shadow:0 0 7px currentColor;caret-color:transparent}
+button,input,textarea{font-weight:700;text-shadow:inherit}
+h1,h2,h3,.brand{font-weight:800}
+h1{font-size:38px}
+:root{--green:#8dff9e;--hi:#6ee57f;--line:#4f8a55;--amber:#ffb347;--bg:#0b130c}
+#login button,.icon.sel,#views .on{text-shadow:none}
+.icon.sel span{color:var(--side)}
+#cursor{position:fixed;width:1ch;background:var(--green);opacity:.65;box-shadow:0 0 8px var(--green);pointer-events:none;z-index:5;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+@media(prefers-reduced-motion:reduce){#cursor{animation:none}}
+/* logo dan ikon */
+.brand{display:flex;align-items:center;gap:8px}
+.brand img,#login img{width:40px;height:40px;filter:drop-shadow(0 0 5px #50ff88)}
+button>.i{width:18px;height:18px;vertical-align:-3px;margin-right:8px;fill:none;stroke:currentColor;stroke-width:2;filter:drop-shadow(0 0 3px currentColor)}
+/* layout penuh 16:9 */
+@media(min-width:721px){
+ body{height:100dvh;display:grid;place-items:center;padding:0;overflow:hidden}
+ #app{width:min(100vw,177.78dvh);height:min(100dvh,56.25vw);max-width:none;margin:0;border-radius:0;grid-template-rows:minmax(0,1fr)}
+ #app aside{overflow:auto}
+ .screen{min-height:0;height:100%;overflow:auto}
+ textarea,#view{min-height:45vh}
+}
+/* mode explorer */
+#views{display:flex;gap:8px;margin-top:8px}
+#views .on{background:var(--hi);color:var(--side)}
+.meta{display:none}
+#list.list,#list.details{flex-direction:column;flex-wrap:nowrap;gap:2px}
+#list.list .icon,#list.details .icon{width:100%;text-align:left;display:grid;grid-template-columns:28px 1fr;gap:8px;align-items:center}
+#list.list .icon svg,#list.details .icon svg{width:24px;height:20px;margin:0}
+#list.details .icon{grid-template-columns:28px minmax(0,1fr) 9ch 12ch 8ch}
+#list.details .meta{display:block;font-size:12px}
+@media(max-width:720px){#list.details .icon{grid-template-columns:28px minmax(0,1fr) 12ch}#list.details .meta.x{display:none}}
+
+/* hitam-hijau, layar penuh */
+:root{color-scheme:dark;--bg:#050a06;--side:#000}
+*{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+body{background:#000}
+.case{background:#000;box-shadow:none;border-radius:0}
+.screen{border:1px solid var(--line);border-radius:8px;box-shadow:none}
+#login{border:1px solid var(--line);border-radius:8px}
+#app aside{border:1px solid var(--line);border-radius:8px;overflow-x:hidden}
+.brand{font-size:22px}
+.brand img{width:30px;height:30px}
+@media(min-width:721px){
+ #app{width:100vw;height:100dvh;padding:10px;gap:10px;grid-template-columns:230px minmax(0,1fr)}
+ #view{min-height:0}
+}
+.cap{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:4px}
+.cap button{border:0;padding:2px 4px}
+.cap button>.i{margin:0;display:block}
 </style>
 </head>
 <body>
 <form id="login" hidden>
+  <img src="/log.svg" alt="logo arsip.log">
   <h1>Selamat datang lagi!</h1>
   <div class="stripe"></div>
   <p>Masuk untuk membuka arsip.log.</p>
-  <input id="email" type="email" placeholder="email" aria-label="email" required>
+  <input id="email" type="text" inputmode="email" autocapitalize="off" autocomplete="username" placeholder="email" aria-label="email" required>
   <input id="pass" type="password" placeholder="password" aria-label="password" required>
   <button>Masuk</button>
   <p id="err" role="alert"></p>
@@ -68,7 +122,7 @@ figure span{display:block;font-size:11px;color:var(--amber)}
 
 <div id="app" class="case" hidden>
   <aside>
-    <div class="brand">arsip.log</div>
+    <div class="brand"><img src="/log.svg" alt="">arsip.log</div>
     <div class="stripe"></div>
     <button id="home">Desktop</button>
     <button id="today">Hari ini</button>
@@ -81,6 +135,7 @@ figure span{display:block;font-size:11px;color:var(--amber)}
     <div class="bar"><span id="path"></span><span id="clock"></span></div>
     <section id="desk">
       <input id="q" placeholder="cari teks atau #tag" aria-label="cari">
+      <div id="views" role="group" aria-label="tampilan"><button data-view="large">Ikon besar</button><button data-view="list">List</button><button data-view="details">Detail</button></div>
       <div id="tags" class="row" style="margin-top:8px"></div>
       <div id="list"></div>
     </section>
@@ -134,9 +189,9 @@ async function load() {
 function save(n = cur) {
   clearTimeout(timer); timer = null;
   chain = chain.then(async () => {
-    status('menyimpan...');
+    status('menyimpan...'); n.updated_at = new Date().toISOString();
     const {error} = await db.from('log_notes').upsert(
-      {name:n.name, body:n.body, photos:n.photos, user_id:n.user_id, updated_at:new Date().toISOString()},
+      {name:n.name, body:n.body, photos:n.photos, user_id:n.user_id, updated_at:n.updated_at},
       {onConflict:'user_id,name'});
     status(error ? 'GAGAL simpan: ' + error.message : 'tersimpan');
     n.dirty = !!error;
@@ -161,7 +216,7 @@ function open(name) {
 
 function render() {
   $('body').hidden = reading; $('view').hidden = !reading;
-  $('mode').textContent = reading ? 'Edit' : 'Baca';
+  $('mode').lastElementChild.textContent = reading ? 'Edit' : 'Baca';
   if (reading) {
     const v = $('view');
     v.innerHTML = DOMPurify.sanitize(marked.parse(cur.body, {breaks:true}), {FORBID_TAGS:['style','form','input']});
@@ -189,19 +244,31 @@ let dir = [];
 // harian: tahun/bulan/file.md, selain itu: catatan/file.md
 const folderOf = n => /^\d{4}-\d\d-\d\d$/.test(n.name) ? [n.name.slice(0,4), n.name.slice(5,7)] : ['catatan'];
 const label = d => /^\d\d$/.test(d) ? d + ' ' + BULAN[d-1] : d;
-const icon = (type, val, text) => `<button class="icon ${type}" data-${type}="${esc(val)}">${type === 'dir' ? FOLDER : FILE}${esc(text)}</button>`;
+const icon = (type, val, text, meta = ['', '', '']) => `<button class="icon ${type}" data-${type}="${esc(val)}">${type === 'dir' ? FOLDER : FILE}<span>${esc(text)}</span>${meta.map((m,i) => `<span class="meta${i === 1 ? '' : ' x'}">${m}</span>`).join('')}</button>`;
+const tgl = n => n.updated_at ? new Date(n.updated_at).toLocaleDateString('id-ID', {day:'2-digit', month:'short', year:'numeric'}) : '-';
+const fileIcon = n => icon('file', n.name, n.name + '.md', [new Blob([n.body]).size + ' B', tgl(n), n.photos.length + ' foto']);
+let view = 'large';
+try { view = localStorage.getItem('view') || view; } catch {}
+function setView(v) {
+  view = v;
+  try { localStorage.setItem('view', v); } catch {}
+  $('list').className = v;
+  for (const b of $('views').children) b.classList.toggle('on', b.dataset.view === v);
+}
+$('views').onclick = e => { if (e.target.dataset.view) setView(e.target.dataset.view); };
+setView(view);
 
 function side() {
   const q = $('q').value.toLowerCase();
   const hit = n => q.startsWith('#') ? tagsOf(n.body).includes(q.slice(1)) : (n.name + ' ' + n.body).toLowerCase().includes(q);
   let html = '';
-  if (q) html = notes.filter(hit).map(n => icon('file', n.name, n.name + '.md')).join('') || '<p>Tidak ada yang cocok.</p>';
+  if (q) html = notes.filter(hit).map(fileIcon).join('') || '<p>Tidak ada yang cocok.</p>';
   else {
     const inside = notes.filter(n => dir.every((d,i) => folderOf(n)[i] === d));
     const subs = [...new Set(inside.map(n => folderOf(n)[dir.length]).filter(Boolean))].sort();
     if (dir.length) html += icon('dir', '..', 'kembali');
-    html += subs.map(d => icon('dir', d, label(d))).join('');
-    html += inside.filter(n => folderOf(n).length === dir.length).map(n => icon('file', n.name, n.name + '.md')).join('');
+    html += subs.map(d => icon('dir', d, label(d), [inside.filter(n => folderOf(n)[dir.length] === d).length + ' file', 'folder', ''])).join('');
+    html += inside.filter(n => folderOf(n).length === dir.length).map(fileIcon).join('');
     if (!notes.length) html = '<p>Arsip masih kosong. Klik "Hari ini" untuk mulai menulis.</p>';
   }
   $('list').innerHTML = html;
@@ -219,11 +286,6 @@ function home() {
 $('list').onclick = e => {
   const b = e.target.closest('.icon');
   if (!b) return;
-  // klik pertama memilih, klik kedua membuka (double klik / double tap / Enter 2x)
-  if (!b.classList.contains('sel')) {
-    $('list').querySelector('.sel')?.classList.remove('sel');
-    return b.classList.add('sel');
-  }
   if (b.dataset.file) return open(b.dataset.file);
   b.dataset.dir === '..' ? dir.pop() : dir.push(b.dataset.dir);
   side();
@@ -239,7 +301,7 @@ async function photos() {
   const {data, error} = await db.storage.from('log-photos').createSignedUrls(n.photos, 3600);
   if (error) return status('foto gagal dimuat: ' + error.message);
   if (n !== cur) return;
-  $('photos').innerHTML = data.map((p, i) => `<figure><a href="${p.signedUrl}" target="_blank"><img src="${p.signedUrl}" alt="foto ${i+1}"></a><span>${esc(n.name)}</span><button data-rm="${i}">Buang</button></figure>`).join('');
+  $('photos').innerHTML = data.map((p, i) => `<figure><a href="${p.signedUrl}" target="_blank"><img src="${p.signedUrl}" alt="foto ${i+1}"></a><div class="cap"><span>${esc(n.name)}</span><button data-rm="${i}" title="Buang foto" aria-label="Buang foto"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${PATHS.del}"/></svg></button></div></figure>`).join('');
 }
 
 // ===== proses foto: crop 4:5, resize, grading (pendekatan Lightroom), JPEG =====
@@ -356,6 +418,41 @@ async function start() {
   $('login').hidden = !!uid; $('app').hidden = !uid;
   if (uid) load();
 }
+// ikon tiap tombol
+const PATHS = {
+  home:'M3 4h18v12H3zM8 21h8M12 16v5', today:'M4 5h16v16H4zM4 10h16M8 2v5M16 2v5', new:'M5 3h10l4 4v14H5zM12 10v7M8.5 13.5h7',
+  zip:'M12 3v12M7 10l5 5 5-5M4 21h16', out:'M14 4H5v16h9M10 12h11M17 8l4 4-4 4', mode:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM10 10h4v4h-4z',
+  add:'M3 5h18v14H3zM3 17l6-6 5 5 3-3 4 4', md:'M6 3h9l4 4v14H6zM12 10v7M9 14l3 3 3-3', del:'M4 7h16M9 7V3h6v4M6 7l1 14h10l1-14', close:'M5 5l14 14M19 5L5 19',
+  large:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z', list:'M3 6h2M9 6h12M3 12h2M9 12h12M3 18h2M9 18h12', details:'M3 4h18v16H3zM3 10h18M10 4v16'
+};
+for (const b of document.querySelectorAll('#app aside button, #win .row button, #views button')) {
+  const k = b.id || b.dataset.view, t = b.textContent;
+  b.innerHTML = `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${PATHS[k]}"/></svg><span>${k === 'close' ? '' : t}</span>`;
+}
+$('views').onclick = e => { const b = e.target.closest('[data-view]'); if (b) setView(b.dataset.view); };
+
+// kursor blok ala terminal, selebar 1 karakter
+const cursor = document.createElement('div'); cursor.id = 'cursor'; cursor.hidden = true;
+const mirror = document.createElement('div');
+document.body.append(cursor, mirror);
+function caret() {
+  const el = document.activeElement;
+  if (!el?.matches('input:not([type=file]),textarea') || el.selectionStart !== el.selectionEnd) return cursor.hidden = true;
+  const cs = getComputedStyle(el), area = el.tagName === 'TEXTAREA', r = el.getBoundingClientRect();
+  for (const p of ['fontFamily','fontSize','fontWeight','lineHeight','letterSpacing','paddingTop','paddingLeft','paddingRight','tabSize']) mirror.style[p] = cs[p];
+  Object.assign(mirror.style, {position:'absolute', visibility:'hidden', left:'-9999px', top:'0', boxSizing:'border-box',
+    width:area ? el.clientWidth + 'px' : 'auto', whiteSpace:area ? 'pre-wrap' : 'pre', overflowWrap:'break-word'});
+  const before = el.value.slice(0, el.selectionStart);
+  mirror.textContent = el.type === 'password' ? '\u2022'.repeat(before.length) : before;
+  const mark = document.createElement('span'); mark.textContent = '\u200b'; mirror.append(mark);
+  const h = parseFloat(cs.fontSize) * 1.3;
+  const x = r.left + el.clientLeft + mark.offsetLeft - el.scrollLeft;
+  const y = area ? r.top + el.clientTop + mark.offsetTop - el.scrollTop : r.top + (r.height - h) / 2;
+  cursor.hidden = y < r.top || y + h > r.bottom + 2 || x > r.right - 4;
+  Object.assign(cursor.style, {left:x + 'px', top:y + 'px', height:h + 'px', fontFamily:cs.fontFamily, fontSize:cs.fontSize});
+}
+for (const ev of ['input','selectionchange','focusin','focusout','keyup','click','scroll']) document.addEventListener(ev, () => requestAnimationFrame(caret), true);
+window.addEventListener('resize', caret);
 start();
 </script>
 </body>

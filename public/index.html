@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>arsip.log</title>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#141a12;--side:#10150f;--line:#4d6b45;--green:#a9d99a;--hi:#8fcb7c;--dim:#7f9c76;--amber:#e0a04a}
+*{box-sizing:border-box;margin:0}
+body{background:#2a1f12;color:var(--green);font:14px/1.6 'IBM Plex Mono',monospace;min-height:100vh;padding:14px}
+button,input,textarea{font:inherit;color:inherit;background:transparent;border:1px solid var(--line);border-radius:4px;padding:6px 12px}
+button{cursor:pointer}
+button:hover{border-color:var(--hi)}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+input,textarea{width:100%;background:var(--side)}
+h1,h2,h3,.brand{font-family:'Pixelify Sans',monospace;line-height:1.1}
+h1{font-size:52px}
+.stripe{height:18px;background:linear-gradient(#b8402f 25%,#d97b2b 0 50%,#d9b23a 0 75%,#2f8f8a 0)}
+.case{background:#7a5c34;border-radius:18px;padding:14px;box-shadow:inset 0 2px #a8865400,0 10px 30px #0008}
+#app{display:grid;grid-template-columns:210px 1fr;gap:14px;max-width:1150px;margin:auto}
+#app aside{background:var(--side);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:8px}
+#app aside button{text-align:left}
+.brand{font-size:28px}
+#status{margin-top:auto;border:1px solid var(--line);padding:8px;font-size:12px;color:var(--dim);overflow-wrap:anywhere}
+.screen{background:var(--bg);border:8px solid #1b150c;border-radius:22px;min-height:calc(100vh - 56px);padding:16px;min-width:0;box-shadow:inset 0 0 60px #000a}
+.bar{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:12px}
+#list{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-content:flex-start}
+.icon{width:108px;border-color:transparent;text-align:center;overflow-wrap:anywhere;user-select:none;touch-action:manipulation}
+.icon svg{display:block;margin:0 auto 4px;width:56px;height:48px;fill:currentColor}
+.icon.dir svg{color:var(--amber)}
+.icon.sel{background:var(--hi);color:var(--side)}
+.icon.sel svg{color:var(--side)}
+#win{border:1px solid var(--line);border-radius:6px;padding:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
+.title{font-size:24px;flex:1}
+textarea{min-height:52vh;resize:vertical}
+a,.tag{color:var(--amber);cursor:pointer}
+#view{min-height:52vh;overflow-wrap:anywhere}
+#view h1{font-size:32px}
+#view h1,#view h2,#view h3,#view p,#view ul,#view ol,#view pre,#view blockquote,#view table{margin-bottom:10px}
+#view ul,#view ol{padding-left:24px}
+#view pre{background:var(--side);padding:10px;overflow:auto}
+#view blockquote{border-left:3px solid var(--line);padding-left:10px}
+#view img{max-width:100%}
+#view td,#view th{border:1px solid var(--line);padding:2px 8px}
+#photos{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px}
+figure{border:1px solid var(--line);padding:6px;width:150px}
+figure img{width:100%;aspect-ratio:4/5;display:block}
+figure span{display:block;font-size:11px;color:var(--amber)}
+#back button{display:block;width:100%;text-align:left;margin-top:6px}
+#login{max-width:420px;margin:8vh auto;background:var(--bg);border:12px solid #7a5c34;border-radius:24px;padding:26px;display:grid;gap:14px}
+#login button{background:var(--hi);color:var(--side);font-weight:600}
+[hidden]{display:none!important}
+@media(max-width:720px){body{padding:6px}.case{padding:6px}#app{grid-template-columns:1fr}#app aside{flex-direction:row;flex-wrap:wrap}.brand,#app aside .stripe,#status{width:100%}.icon{width:92px}}
+</style>
+</head>
+<body>
+<form id="login" hidden>
+  <h1>Selamat datang lagi!</h1>
+  <div class="stripe"></div>
+  <p>Masuk untuk membuka arsip.log.</p>
+  <input id="email" type="email" placeholder="email" aria-label="email" required>
+  <input id="pass" type="password" placeholder="password" aria-label="password" required>
+  <button>Masuk</button>
+  <p id="err" role="alert"></p>
+</form>
+
+<div id="app" class="case" hidden>
+  <aside>
+    <div class="brand">arsip.log</div>
+    <div class="stripe"></div>
+    <button id="home">Desktop</button>
+    <button id="today">Hari ini</button>
+    <button id="new">Catatan baru</button>
+    <button id="zip">Unduh semua .md</button>
+    <button id="out">Keluar</button>
+    <div id="status" role="status">siap</div>
+  </aside>
+  <main class="screen">
+    <div class="bar"><span id="path"></span><span id="clock"></span></div>
+    <section id="desk">
+      <input id="q" placeholder="cari teks atau #tag" aria-label="cari">
+      <div id="tags" class="row" style="margin-top:8px"></div>
+      <div id="list"></div>
+    </section>
+    <section id="win" hidden>
+      <div class="row"><h2 class="title" id="name"></h2><button id="close" aria-label="tutup jendela">X</button></div>
+      <div class="row">
+        <button id="mode">Baca</button>
+        <button id="add">Tambah foto</button>
+        <button id="md">Unduh .md</button>
+        <button id="del">Hapus</button>
+        <input id="file" type="file" accept="image/*" multiple hidden>
+      </div>
+      <textarea id="body" aria-label="isi catatan" placeholder="# Hari ini&#10;&#10;Tulis di sini. Pakai #tag dan [[judul catatan]]."></textarea>
+      <div id="view" hidden></div>
+      <div id="photos"></div>
+      <div id="back"></div>
+    </section>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script>
+// Preset foto. dim = lebar hasil (px), rasio 4:5
+const P = {exposure:0,contrast:10,highlights:-6,shadows:-6,whites:-40,blacks:10,temperature:30,tint:0,vibrance:5,saturation:-17,texture:2,clarity:20,dehaze:-10,grain:11,vignette:-12,dim:600,quality:50};
+
+// Lewat proxy /sb; URL dan key asli ada di env server
+const db = supabase.createClient(location.origin + '/sb', 'proxy');
+const $ = id => document.getElementById(id);
+let notes = [], cur, timer, chain = Promise.resolve(), reading = false;
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const today = () => new Date().toLocaleDateString('sv');
+const status = t => $('status').textContent = t;
+const strip = s => s.replace(/```[\s\S]*?```|`[^`]*`/g, '');
+const tagsOf = s => [...new Set([...strip(s).matchAll(/(?:^|\s)#([\p{L}\p{N}_\/-]+)/gu)].map(m => m[1].toLowerCase()))];
+const linksOf = s => [...strip(s).matchAll(/\[\[([^\]]+)\]\]/g)].map(m => m[1].trim().toLowerCase());
+
+async function load() {
+  notes = [];
+  for (let i = 0; ; i += 1000) {
+    const {data, error} = await db.from('log_notes').select('*').order('name', {ascending:false}).range(i, i + 999);
+    if (error) return status('gagal memuat: ' + error.message);
+    notes.push(...data);
+    if (data.length < 1000) break;
+  }
+  home();
+}
+
+function save(n = cur) {
+  clearTimeout(timer); timer = null;
+  chain = chain.then(async () => {
+    status('menyimpan...');
+    const {error} = await db.from('log_notes').upsert(
+      {name:n.name, body:n.body, photos:n.photos, user_id:n.user_id, updated_at:new Date().toISOString()},
+      {onConflict:'user_id,name'});
+    status(error ? 'GAGAL simpan: ' + error.message : 'tersimpan');
+    n.dirty = !!error;
+  }).catch(e => status('GAGAL simpan: ' + e.message));
+  return chain;
+}
+function touch() { cur.dirty = true; keep(cur); status('belum tersimpan'); clearTimeout(timer); const n = cur; timer = setTimeout(() => save(n), 900); }
+function keep(n) { if (!notes.includes(n)) { notes.push(n); notes.sort((a,b) => b.name.localeCompare(a.name)); side(); } }
+
+let uid;
+function open(name) {
+  name = name.trim();
+  if (!name) return;
+  if (cur?.dirty) save(cur);
+  cur = notes.find(n => n.name.toLowerCase() === name.toLowerCase()) || {name, body:'', photos:[], user_id:uid};
+  $('name').textContent = cur.name + '.md';
+  $('body').value = cur.body;
+  reading = !!cur.body && cur.name !== today();
+  $('desk').hidden = true; $('win').hidden = false;
+  render(); path(); photos();
+}
+
+function render() {
+  $('body').hidden = reading; $('view').hidden = !reading;
+  $('mode').textContent = reading ? 'Edit' : 'Baca';
+  if (reading) {
+    const v = $('view');
+    v.innerHTML = DOMPurify.sanitize(marked.parse(cur.body, {breaks:true}), {FORBID_TAGS:['style','form','input']});
+    const w = document.createTreeWalker(v, NodeFilter.SHOW_TEXT), nodes = [];
+    while (w.nextNode()) if (!w.currentNode.parentElement.closest('code,pre,a')) nodes.push(w.currentNode);
+    for (const t of nodes) {
+      const html = esc(t.data)
+        .replace(/\[\[([^\]]+)\]\]|(^|\s)#([\p{L}\p{N}_\/-]+)/gu, (m, link, sp, tag) =>
+          link ? `<a data-note="${link}">${link}</a>` : `${sp}<span class="tag" data-tag="${tag}">#${tag}</span>`);
+      const s = document.createElement('span'); s.innerHTML = html; t.replaceWith(s);
+    }
+  }
+  const me = cur.name.toLowerCase(), mine = tagsOf(cur.body);
+  const rel = notes.filter(n => n !== cur && (linksOf(n.body).includes(me) || tagsOf(n.body).some(t => mine.includes(t))));
+  $('back').innerHTML = rel.length ? '<h3 class="title">Catatan terkait</h3>' + rel.map(n => {
+    const same = tagsOf(n.body).filter(t => mine.includes(t)).map(t => '#' + t).join(' ');
+    return `<button data-note="${esc(n.name)}">${esc(n.name)} ${esc(same || '(menautkan ke sini)')}</button>`;
+  }).join('') : '';
+}
+
+const BULAN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const FOLDER = '<svg viewBox="0 0 14 12" shape-rendering="crispEdges"><path d="M0 1h5v1h1v1h8v9H0z"/></svg>';
+const FILE = '<svg viewBox="0 0 14 12" shape-rendering="crispEdges"><path fill-rule="evenodd" d="M2 0h7l3 3v9H2zM4 4h6v1H4zM4 6h6v1H4zM4 8h4v1H4z"/></svg>';
+let dir = [];
+// harian: tahun/bulan/file.md, selain itu: catatan/file.md
+const folderOf = n => /^\d{4}-\d\d-\d\d$/.test(n.name) ? [n.name.slice(0,4), n.name.slice(5,7)] : ['catatan'];
+const label = d => /^\d\d$/.test(d) ? d + ' ' + BULAN[d-1] : d;
+const icon = (type, val, text) => `<button class="icon ${type}" data-${type}="${esc(val)}">${type === 'dir' ? FOLDER : FILE}${esc(text)}</button>`;
+
+function side() {
+  const q = $('q').value.toLowerCase();
+  const hit = n => q.startsWith('#') ? tagsOf(n.body).includes(q.slice(1)) : (n.name + ' ' + n.body).toLowerCase().includes(q);
+  let html = '';
+  if (q) html = notes.filter(hit).map(n => icon('file', n.name, n.name + '.md')).join('') || '<p>Tidak ada yang cocok.</p>';
+  else {
+    const inside = notes.filter(n => dir.every((d,i) => folderOf(n)[i] === d));
+    const subs = [...new Set(inside.map(n => folderOf(n)[dir.length]).filter(Boolean))].sort();
+    if (dir.length) html += icon('dir', '..', 'kembali');
+    html += subs.map(d => icon('dir', d, label(d))).join('');
+    html += inside.filter(n => folderOf(n).length === dir.length).map(n => icon('file', n.name, n.name + '.md')).join('');
+    if (!notes.length) html = '<p>Arsip masih kosong. Klik "Hari ini" untuk mulai menulis.</p>';
+  }
+  $('list').innerHTML = html;
+  $('tags').innerHTML = [...new Set(notes.flatMap(n => tagsOf(n.body)))].sort().map(t => `<span class="tag" data-tag="${t}">#${t}</span>`).join('');
+  path();
+}
+function path() {
+  const parts = $('win').hidden ? dir : [...folderOf(cur), cur.name + '.md'];
+  $('path').textContent = 'C:\\ARSIP\\' + parts.join('\\');
+}
+function home() {
+  if (cur?.dirty) save(cur);
+  $('win').hidden = true; $('desk').hidden = false; side();
+}
+$('list').onclick = e => {
+  const b = e.target.closest('.icon');
+  if (!b) return;
+  // klik pertama memilih, klik kedua membuka (double klik / double tap / Enter 2x)
+  if (!b.classList.contains('sel')) {
+    $('list').querySelector('.sel')?.classList.remove('sel');
+    return b.classList.add('sel');
+  }
+  if (b.dataset.file) return open(b.dataset.file);
+  b.dataset.dir === '..' ? dir.pop() : dir.push(b.dataset.dir);
+  side();
+};
+$('home').onclick = () => { dir = []; $('q').value = ''; home(); };
+$('close').onclick = () => { dir = folderOf(cur).filter(() => notes.includes(cur)); home(); };
+const tick = () => $('clock').textContent = new Date().toLocaleString('id-ID', {day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit'});
+tick(); setInterval(tick, 30000);
+
+async function photos() {
+  const n = cur; $('photos').innerHTML = '';
+  if (!n.photos.length) return;
+  const {data, error} = await db.storage.from('log-photos').createSignedUrls(n.photos, 3600);
+  if (error) return status('foto gagal dimuat: ' + error.message);
+  if (n !== cur) return;
+  $('photos').innerHTML = data.map((p, i) => `<figure><a href="${p.signedUrl}" target="_blank"><img src="${p.signedUrl}" alt="foto ${i+1}"></a><span>${esc(n.name)}</span><button data-rm="${i}">Buang</button></figure>`).join('');
+}
+
+// ===== proses foto: crop 4:5, resize, grading (pendekatan Lightroom), JPEG =====
+function blur(src, w, h, r) {
+  const pass = (a, step, len, lines, stride) => {
+    const o = new Float32Array(a.length);
+    for (let l = 0; l < lines; l++) for (let i = 0; i < len; i++) {
+      let s = 0;
+      for (let k = -r; k <= r; k++) s += a[l*stride + Math.min(len-1, Math.max(0, i+k))*step];
+      o[l*stride + i*step] = s / (2*r+1);
+    }
+    return o;
+  };
+  return pass(pass(src, 1, w, h, w), w, h, w, 1);
+}
+async function grade(file) {
+  const img = await createImageBitmap(file, {imageOrientation:'from-image'});
+  const W = P.dim, H = W * 5 / 4, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d');
+  const cw = Math.min(img.width, img.height * .8), ch = cw * 1.25;
+  x.imageSmoothingQuality = 'high';
+  x.drawImage(img, (img.width-cw)/2, (img.height-ch)/2, cw, ch, 0, 0, W, H);
+  const id = x.getImageData(0, 0, W, H), d = id.data, L = new Float32Array(W*H);
+  for (let i = 0; i < L.length; i++) L[i] = .299*d[i*4] + .587*d[i*4+1] + .114*d[i*4+2];
+  const fine = blur(L, W, H, 1), wide = blur(L, W, H, 12);
+  const k = v => v / 100;
+  for (let i = 0; i < L.length; i++) {
+    const l = L[i] / 255;
+    const detail = (L[i]-fine[i]) * k(P.texture) + (L[i]-wide[i]) * k(P.clarity) * .8;
+    const tone = 60 * (k(P.highlights)*l*l*(1-l)*3 + k(P.shadows)*(1-l)*(1-l)*l*3 + k(P.whites)*l**4 + k(P.blacks)*(1-l)**4);
+    const rgb = [0,1,2].map(j => {
+      let v = d[i*4+j] * 2**P.exposure + detail + tone;
+      v += [1,0,-1][j] * P.temperature * .5 * l + [.5,-1,.5][j] * P.tint * .3;
+      v = (v-128) * (1 + k(P.contrast)*.6) + 128;
+      return v + (210 - v) * -k(P.dehaze) * .25;
+    });
+    const g = .299*rgb[0] + .587*rgb[1] + .114*rgb[2];
+    const chroma = (Math.max(...rgb) - Math.min(...rgb)) / 255;
+    const sat = (1 + k(P.saturation)) * (1 + k(P.vibrance) * (1-chroma));
+    const dx = (i % W)/W - .5, dy = Math.floor(i/W)/H - .5;
+    const vig = 1 + k(P.vignette) * Math.min(1, (dx*dx + dy*dy)*2) * 1.5;
+    const noise = (Math.random()-.5) * P.grain * 2;
+    for (let j = 0; j < 3; j++) d[i*4+j] = (g + (rgb[j]-g)*sat) * vig + noise;
+  }
+  x.putImageData(id, 0, 0);
+  return new Promise(r => c.toBlob(r, 'image/jpeg', P.quality/100));
+}
+
+$('file').onchange = async e => {
+  const n = cur, files = [...e.target.files]; e.target.value = '';
+  const room = 5 - n.photos.length;
+  for (const f of files.slice(0, room)) {
+    status('mengolah foto...');
+    try {
+      const blob = await grade(f), path = `${uid}/${crypto.randomUUID()}.jpg`;
+      const {error} = await db.storage.from('log-photos').upload(path, blob, {contentType:'image/jpeg'});
+      if (error) throw error;
+      if (n.photos.length >= 5) break;
+      n.photos = [...n.photos, path]; n.dirty = true; keep(n); await save(n);
+    } catch (err) { return status('foto gagal: ' + err.message); }
+  }
+  if (files.length > room) status('maksimal 5 foto per catatan, sisanya dilewati');
+  if (n === cur) photos();
+};
+
+document.addEventListener('click', async e => {
+  const t = e.target.closest('[data-note],[data-tag],[data-rm]');
+  if (!t) return;
+  if (t.dataset.note) open(t.dataset.note);
+  else if (t.dataset.tag) { $('q').value = '#' + t.dataset.tag.toLowerCase(); home(); }
+  else if (confirm('Buang foto ini?')) {
+    const n = cur, path = n.photos[t.dataset.rm];
+    n.photos = n.photos.filter(p => p !== path); n.dirty = true;
+    await save(n);
+    if (!n.dirty) await db.storage.from('log-photos').remove([path]);
+    if (n === cur) photos();
+  }
+});
+$('body').oninput = () => { cur.body = $('body').value; touch(); };
+$('body').onblur = () => { if (cur.dirty) save(cur); };
+$('q').oninput = side;
+$('mode').onclick = () => { reading = !reading; render(); };
+$('today').onclick = () => open(today());
+$('new').onclick = () => open(prompt('Judul catatan:') || '');
+$('add').onclick = () => cur.photos.length < 5 ? $('file').click() : status('sudah 5 foto');
+$('del').onclick = async () => {
+  const n = cur;
+  if (!confirm(`Hapus ${n.name}.md beserta fotonya?`)) return;
+  clearTimeout(timer); await chain;
+  const {error} = await db.from('log_notes').delete().eq('name', n.name);
+  if (error) return status('gagal hapus: ' + error.message);
+  if (n.photos.length) await db.storage.from('log-photos').remove(n.photos);
+  notes = notes.filter(m => m !== n); n.dirty = false;
+  $('q').value = ''; dir = []; home();
+};
+const download = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
+const safe = s => s.replace(/[\\/:*?"<>|]/g, '-');
+$('md').onclick = () => download(new Blob([cur.body], {type:'text/markdown'}), safe(cur.name) + '.md');
+$('zip').onclick = async () => {
+  const z = new JSZip(); notes.forEach(n => z.file(safe(n.name) + '.md', n.body));
+  download(await z.generateAsync({type:'blob'}), 'arsip-log.zip');
+};
+window.onbeforeunload = e => { if (cur?.dirty) e.preventDefault(); };
+
+$('login').onsubmit = async e => {
+  e.preventDefault();
+  const {error} = await db.auth.signInWithPassword({email:$('email').value, password:$('pass').value});
+  if (error) $('err').textContent = 'Gagal masuk: ' + error.message; else start();
+};
+$('out').onclick = async () => { if (cur?.dirty) await save(cur); await db.auth.signOut(); location.reload(); };
+async function start() {
+  const {data} = await db.auth.getSession();
+  uid = data.session?.user.id;
+  $('login').hidden = !!uid; $('app').hidden = !uid;
+  if (uid) load();
+}
+start();
+</script>
+</body>
+</html>
